@@ -14,24 +14,38 @@ const START_BODY_RADIUS := 20.0       # 初始玩家体型
 const MUTATION_BODY_BONUS := 1.0     # 每张变异卡 +1px 体型
 
 # ─── 数据表 ─────────────────────────────────────────────
-var one_bite: Dictionary = { "basic": true, "swift": true }
+var one_bite: Dictionary = { "basic": true, "swift": true, "phase_cutter": true, "phase_slash": true, "split_body": true }
 var gnaw: Dictionary = { "basic": 0.0, "swift": 0.0, "heavy": 2.0, "split": 3.0, "decoy": 3.0, "boss": 8.0,
-	"boss_ch1": 12.0, "boss_v2_void": 12.0, "boss_v3_abyss": 12.0,
+	# 风格新怪 (P1 独立贴图 + 多大关注入)
+	"toxin_swarmer": 1.5, "toxin_pod": 1.5, "phase_cutter": 0.0, "phase_slash": 0.0,
+	"decoy_wraith": 2.0, "feint": 2.0, "split_body": 0.0,
+	# 章节 Boss (对齐 wave_spawner 重命名)
+	"boss_swamp": 12.0, "boss_gold_beast": 12.0, "boss_void_devourer": 12.0, "boss_abyss_echo": 15.0,
 	"elite_tearer": 5.0, "elite_toxin": 4.0, "elite_mirror": 3.0, "elite_fortress": 10.0 }
 var gnaw_energy_per_sec: Dictionary = { "basic": 0.0, "swift": 0.0, "heavy": 1.0, "split": 0.8, "decoy": 1.2, "boss": 2.0,
-	"boss_ch1": 2.0, "boss_v2_void": 2.0, "boss_v3_abyss": 2.0,
+	"toxin_swarmer": 0.6, "toxin_pod": 0.6, "phase_cutter": 0.0, "phase_slash": 0.0,
+	"decoy_wraith": 0.8, "feint": 0.8, "split_body": 0.0,
+	"boss_swamp": 2.0, "boss_gold_beast": 2.0, "boss_void_devourer": 2.0, "boss_abyss_echo": 2.4,
 	"elite_tearer": 1.0, "elite_toxin": 0.8, "elite_mirror": 0.8, "elite_fortress": 0.0 }
 var gnaw_hp_dmg: Dictionary = { "basic": 0.0, "swift": 0.0, "heavy": 3.0, "split": 0.0, "decoy": 5.0, "boss": 6.0,
-	"boss_ch1": 3.0, "boss_v2_void": 3.0, "boss_v3_abyss": 3.0,
+	"toxin_swarmer": 1.0, "toxin_pod": 1.0, "phase_cutter": 0.0, "phase_slash": 0.0,
+	"decoy_wraith": 1.5, "feint": 1.5, "split_body": 0.0,
+	"boss_swamp": 3.0, "boss_gold_beast": 3.0, "boss_void_devourer": 3.0, "boss_abyss_echo": 4.0,
 	"elite_tearer": 2.0, "elite_toxin": 3.0, "elite_mirror": 2.0, "elite_fortress": 0.0 }
 var collision_dmg: Dictionary = { "basic": 0.0, "swift": 0.0, "heavy": 4.0, "split": 3.0, "decoy": 5.0, "boss": 8.0,
-	"boss_ch1": 15.0, "boss_v2_void": 15.0, "boss_v3_abyss": 15.0,
+	"toxin_swarmer": 2.0, "toxin_pod": 2.0, "phase_cutter": 1.0, "phase_slash": 1.0,
+	"decoy_wraith": 2.0, "feint": 2.0, "split_body": 1.0,
+	"boss_swamp": 15.0, "boss_gold_beast": 15.0, "boss_void_devourer": 15.0, "boss_abyss_echo": 18.0,
 	"elite_tearer": 6.0, "elite_toxin": 5.0, "elite_mirror": 4.0, "elite_fortress": 0.0 }
 var collision_pushback: Dictionary = { "basic": 0.0, "swift": 0.0, "heavy": 90.0, "split": 70.0, "decoy": 110.0, "boss": 160.0,
-	"boss_ch1": 160.0, "boss_v2_void": 160.0, "boss_v3_abyss": 160.0,
+	"toxin_swarmer": 60.0, "toxin_pod": 60.0, "phase_cutter": 50.0, "phase_slash": 50.0,
+	"decoy_wraith": 90.0, "feint": 80.0, "split_body": 50.0,
+	"boss_swamp": 160.0, "boss_gold_beast": 160.0, "boss_void_devourer": 160.0, "boss_abyss_echo": 180.0,
 	"elite_tearer": 120.0, "elite_toxin": 110.0, "elite_mirror": 90.0, "elite_fortress": 130.0 }
 var energy_gain: Dictionary = { "basic": 2.0, "swift": 1.0, "heavy": 3.0, "split": 2.0, "decoy": 0.0, "boss": 10.0,
-	"boss_ch1": 10.0, "boss_v2_void": 10.0, "boss_v3_abyss": 10.0,
+	"toxin_swarmer": 1.5, "toxin_pod": 1.5, "phase_cutter": 1.0, "phase_slash": 1.0,
+	"decoy_wraith": 0.5, "feint": 0.5, "split_body": 1.0,
+	"boss_swamp": 10.0, "boss_gold_beast": 10.0, "boss_void_devourer": 10.0, "boss_abyss_echo": 12.0,
 	"elite_tearer": 5.0, "elite_toxin": 5.0, "elite_mirror": 5.0, "elite_fortress": 5.0 }
 
 # ─── 查询 API ─────────────────────────────────────────────
