@@ -1,4 +1,4 @@
-extends Node
+﻿extends Node
 ## upgrade_system.gd
 ## 升级抽卡系统 — 负责升级触发、卡牌抽取、保底机制、流派引导
 ## 与 GameManager 配合工作
@@ -250,7 +250,7 @@ func _apply_passive_effects(card: Dictionary) -> void:
 
 func _close_upgrade_popup() -> void:
 	# 升级弹窗自身不会隐藏，需手动关闭，否则会残留全黑遮罩挡住 RouteUI (layer 90)
-	var _up = get_node_or_null("../UpgradePopup")
+	var _up = get_node_or_null("/root/UpgradePopup")
 	if _up != null and _up.has_method("hide_upgrade"):
 		_up.hide_upgrade()
 	GameManager.set_state(GameManager.GameState.PLAYING)

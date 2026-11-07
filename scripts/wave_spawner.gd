@@ -1,4 +1,4 @@
-extends Node
+﻿extends Node
 ## WaveSpawner — 波次生成管理器
 ## 负责每波敌人的配置、生成、清理、难度递增
 
@@ -17,9 +17,6 @@ var _enemy_configs: Dictionary = {
 		"flee_radius": 200.0,
 		"flee_speed_mult": 1.3,
 		"wander_speed_mult": 0.3,
-		"dodge_chance": 0.3,
-		"probe_chance": 0.2,
-		"predict_lead": 0.35,
 	},
 	"swift": {
 		"hp": 1,
@@ -30,9 +27,6 @@ var _enemy_configs: Dictionary = {
 		"flee_radius": 250.0,
 		"flee_speed_mult": 1.5,
 		"wander_speed_mult": 0.2,
-		"dodge_chance": 0.55,
-		"probe_chance": 0.15,
-		"predict_lead": 0.5,
 	},
 	"heavy": {
 		"hp": 3,
@@ -43,9 +37,6 @@ var _enemy_configs: Dictionary = {
 		"flee_radius": 150.0,
 		"flee_speed_mult": 1.0,
 		"wander_speed_mult": 0.4,
-		"dodge_chance": 0.15,
-		"probe_chance": 0.45,
-		"predict_lead": 0.25,
 	},
 	"split": {
 		"hp": 2,
@@ -56,9 +47,6 @@ var _enemy_configs: Dictionary = {
 		"flee_radius": 220.0,
 		"flee_speed_mult": 1.4,
 		"wander_speed_mult": 0.25,
-		"dodge_chance": 0.45,
-		"probe_chance": 0.25,
-		"predict_lead": 0.4,
 	},
 	"decoy": {
 		"hp": 1,
@@ -69,9 +57,6 @@ var _enemy_configs: Dictionary = {
 		"flee_radius": 300.0,
 		"flee_speed_mult": 2.0,
 		"wander_speed_mult": 0.1,
-		"dodge_chance": 0.6,
-		"probe_chance": 0.0,
-		"predict_lead": 0.55,
 	},
 	"boss": {
 		"hp": 20,
@@ -82,9 +67,6 @@ var _enemy_configs: Dictionary = {
 		"flee_radius": 400.0,
 		"flee_speed_mult": 1.2,
 		"wander_speed_mult": 0.2,
-		"dodge_chance": 0.2,
-		"probe_chance": 0.35,
-		"predict_lead": 0.3,
 	},
 	# ─── v1.2 多大关: 大关风格新增怪 (chapter_style.gd §3.0) ───
 	# 腐沼风格 (慢速/群体/分裂) — 毒囊之核 专属怪
@@ -373,15 +355,15 @@ func _apply_node_overrides(config: Dictionary, pack: Dictionary, type_id: String
 		config["hp"] = int(config.get("hp", 1) * diff + 0.5)
 	# 精英特殊体型 (GDD 7.3 精英表)
 	match type_id:
-		"elite_tearer":   config["body_radius"] = 45.0; config["hp"] = 6; config["dodge_chance"] = 0.5; config["probe_chance"] = 0.4; config["predict_lead"] = 0.5
-		"elite_toxin":    config["body_radius"] = 38.0; config["hp"] = 4; config["dodge_chance"] = 0.45; config["probe_chance"] = 0.5; config["predict_lead"] = 0.45
-		"elite_mirror":   config["body_radius"] = 30.0; config["hp"] = 3; config["dodge_chance"] = 0.65; config["probe_chance"] = 0.2; config["predict_lead"] = 0.6
-		"elite_fortress": config["body_radius"] = 50.0; config["hp"] = 10; config["dodge_chance"] = 0.15; config["probe_chance"] = 0.6; config["predict_lead"] = 0.3
-		"boss_swamp":       config["body_radius"] = 60.0; config["hp"] = 25; config["dodge_chance"] = 0.35; config["probe_chance"] = 0.55; config["predict_lead"] = 0.45
-		"boss_gold_beast":   config["body_radius"] = 65.0; config["hp"] = 30; config["dodge_chance"] = 0.4; config["probe_chance"] = 0.6; config["predict_lead"] = 0.55
-		"boss_void_devourer":  config["body_radius"] = 70.0; config["hp"] = 40; config["dodge_chance"] = 0.45; config["probe_chance"] = 0.65; config["predict_lead"] = 0.6
+		"elite_tearer":   config["body_radius"] = 45.0; config["hp"] = 6
+		"elite_toxin":    config["body_radius"] = 38.0; config["hp"] = 4
+		"elite_mirror":   config["body_radius"] = 30.0; config["hp"] = 3
+		"elite_fortress": config["body_radius"] = 50.0; config["hp"] = 10
+		"boss_swamp":       config["body_radius"] = 60.0; config["hp"] = 25
+		"boss_gold_beast":   config["body_radius"] = 65.0; config["hp"] = 30
+		"boss_void_devourer":  config["body_radius"] = 70.0; config["hp"] = 40
 		# v1.2 多大关: 无尽深渊 Boss (大关 4+)
-		"boss_abyss_echo":  config["body_radius"] = 80.0; config["hp"] = 45; config["dodge_chance"] = 0.45; config["probe_chance"] = 0.6; config["predict_lead"] = 0.55
+		"boss_abyss_echo":  config["body_radius"] = 80.0; config["hp"] = 45
 	# 章节属性放大（GDD 7.5）
 	if rg and rg.has_method("get_chapter_stat_scale"):
 		var cscale: float = rg.get_chapter_stat_scale()
@@ -459,15 +441,17 @@ func _spawn_next_enemy() -> void:
 	var type_data = entry.config
 	type_data["enemy_type"] = entry.get("type", "basic")
 	
+	# 生成位置：屏幕边缘随机点
 	# 生成位置：屏幕边缘随机点 (向内偏移 30px)
 	var spawn_pos = _get_random_edge_position_inward()
 	
 	# 从对象池生成
 	var enemy = _pool.spawn(spawn_pos, type_data)
 	if enemy:
-		# 实际吞噬计数在 enemy_captured 信号中处理
-		pass
+		pass  # 实际吞噬计数在 enemy_captured 信号中处理
 
+## M7: 怪的出生侧改为 左 70% / 顶 20% / 底 10% — 远离右下角玩家起点 (360,640→右下角),
+## 不再从"贴脸"侧出生, 避免小怪出生即狂逃 / 玩家刚开局就被贴脸的体验
 ## 边缘生成点向内偏移 30px, 避免怪一出生就贴墙
 func _get_random_edge_position_inward() -> Vector2:
 	var p = _get_random_edge_position()
@@ -475,8 +459,6 @@ func _get_random_edge_position_inward() -> Vector2:
 	var to_c = (center - p).normalized()
 	return p + to_c * 30.0
 
-## M7: 怪的出生侧改为 左 70% / 顶 20% / 底 10% — 远离右下角玩家起点 (360,640→右下角),
-## 不再从"贴脸"侧出生, 避免小怪出生即狂逃 / 玩家刚开局就被贴脸的体验
 func _get_random_edge_position() -> Vector2:
 	var side: int = randi() % 10
 	var margin: float = 12.0
@@ -637,8 +619,9 @@ func _grant_evolution_card_choice() -> void:
 		var idx = randi() % available.size()
 		drawn.append(available[idx])
 		available.remove_at(idx)
-	# 弹出进化卡选择 UI (UpgradePopup 是 CanvasLayer 单例, 挂在 MainGame 下)
-	var _up = get_node_or_null("../UpgradePopup")
+	# 弹出进化卡选择 UI
+	# 弹出进化卡选择 UI (autoload UpgradePopup, 实例调用)
+	var _up = get_node_or_null("/root/UpgradePopup")
 	if _up != null:
 		_up.show_upgrade(drawn)
 	# 暂停游戏
@@ -677,8 +660,8 @@ func _grant_relic_card_choice() -> void:
 	if drawn.size() == 0:
 		return
 	# 弹出遗物卡选择 UI (复用 UpgradePopup, 传标识区分)
-	# 弹出遗物卡选择 UI (复用 UpgradePopup, 传标识区分)
-	var _up2 = get_node_or_null("../UpgradePopup")
+	# 弹出遗物卡选择 UI (autoload UpgradePopup, 传标识区分)
+	var _up2 = get_node_or_null("/root/UpgradePopup")
 	if _up2 != null:
 		_up2.show_relic_choices(drawn)
 	print("[WaveSpawner] 遗物卡 3 选 1 弹出: ", drawn.size(), " 张 (节点 ", node_type, ")")
