@@ -12,6 +12,13 @@ extends Area2D
 @export var flee_radius: float = 200.0
 @export var flee_speed_mult: float = 1.3
 @export var wander_speed_mult: float = 0.3
+# M2.1 智进化参数 (详见开发文档 6.6)
+## 逃跑时侧闪概率 (0~1, 越高越难直线追击)
+@export var dodge_chance: float = 0.35
+## 安全区挑衅概率 (0~1, 越高越爱反冲试探)
+@export var probe_chance: float = 0.25
+## 速度预判窗口 (秒, 0=关闭预判)
+@export var predict_lead: float = 0.4
 
 # ─── 内部状态 ─────────────────────────────────────────
 var current_hp: int = 1
@@ -101,6 +108,12 @@ func _physics_process(delta: float) -> void:
 		var shake = 5.0 * min(_fear_shake, 1.0)
 		position += Vector2(randf() - 0.5, randf() - 0.5) * shake
 	global_position += _velocity * delta
+	# 无敌状态 tick (GDD 3.2.2 挣脱后无敌)
+	if invincible:
+		invincible_timer -= delta
+		if invincible_timer <= 0.0:
+			invincible = false
+			invincible_timer = 0.0
 	global_position.x = clamp(global_position.x, body_radius, 720.0 - body_radius)
 	global_position.y = clamp(global_position.y, body_radius, 1280.0 - body_radius)
 	_process_elite(delta)
@@ -123,6 +136,8 @@ func reset(pos: Vector2, type_data: Dictionary = {}) -> void:
 	if _is_boss_type():
 		_reset_boss_state()
 	is_fleeing = false
+	invincible = false
+	invincible_timer = 0.0
 	if not type_data.is_empty():
 		if type_data.has("enemy_type"):
 			enemy_type = type_data["enemy_type"]
@@ -133,6 +148,10 @@ func reset(pos: Vector2, type_data: Dictionary = {}) -> void:
 			set_meta("body_radius", body_radius)
 		if type_data.has("color"): color = type_data["color"]
 		_update_visuals()
+		# M2.1 智进化参数
+		if type_data.has("dodge_chance"): dodge_chance = type_data["dodge_chance"]
+		if type_data.has("probe_chance"): probe_chance = type_data["probe_chance"]
+		if type_data.has("predict_lead"): predict_lead = type_data["predict_lead"]
 
 ## 敌人死亡
 func die() -> void:
@@ -195,6 +214,11 @@ func set_player_reference(player: Node2D) -> void:
 func trigger_fear(intensity: float) -> void:
 	_fear_shake = intensity
 
+
+## 设置无敌时间 (player_controller._escape_gnaw 调用, GDD 3.2.2 挣脱后无敌)
+func set_invincible(duration: float) -> void:
+	invincible = true
+	invincible_timer = duration
 ## 获取与玩家距离
 func distance_to_player() -> float:
 	if player_ref == null:

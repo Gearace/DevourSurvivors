@@ -1,6 +1,6 @@
-﻿[gd_scene format=3 uid="uid://j3ef4ruabe4f"]
+[gd_scene format=3 uid="uid://j3ef4ruabe4f"]
 
-[ext_resource type="Script" uid="uid://b5axhnjc326a3" path="res://scripts/main_game_controller.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://bbfqcvnt6uuji" path="res://scripts/main_game_controller.gd" id="1_main"]
 [ext_resource type="Script" uid="uid://dyij4vlg2sygy" path="res://scripts/event_bus.gd" id="3_event"]
 [ext_resource type="Script" uid="uid://2ccin7nlpvjx" path="res://scripts/object_pool.gd" id="4_pool"]
 [ext_resource type="Script" uid="uid://bbfw86iasvnl1" path="res://scripts/wave_spawner.gd" id="5_wave"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://d1t7tgyvtc8ly" path="res://scripts/skill_system.gd" id="6_skill"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="7_player"]
 [ext_resource type="Script" path="res://scripts/hud_controller.gd" id="7_hud"]
+[ext_resource type="Script" path="res://scripts/minimap.gd" id="12_minimap"]
 [ext_resource type="PackedScene" path="res://scenes/joystick.tscn" id="8_joystick"]
 
 [node name="MainGame" type="Node" unique_id=67456584]
@@ -44,6 +45,12 @@ script = ExtResource("7_hud")
 layer = 10
 
 [node name="GameArea" type="Node2D" parent="HUD" unique_id=82245391]
+
+[node name="MiniMapLayer" type="CanvasLayer" parent="."]
+layer = 15
+
+[node name="MiniMap" type="Node2D" parent="MiniMapLayer"]
+script = ExtResource("12_minimap")
 
 [node name="JoystickLayer" type="CanvasLayer" parent="." unique_id=1663224769]
 
