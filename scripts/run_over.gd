@@ -197,6 +197,20 @@ func _on_next_chapter() -> void:
 	is_run_over = false
 	print("[RunOver] 进入下一章")
 
+## 章节通关 (13 层 Boss 清空) — 由 main_game_controller 在 spawner.all_waves_complete 时调用
+## 显示结算面板 (保留 build)，玩家点「进入下一章」推进章节
+func _on_chapter_cleared() -> void:
+	if _gm == null:
+		return
+	title_label.text = "大关通关！"
+	title_label.self_modulate = Color(1.0, 0.85, 0.4, 1.0)
+	_populate_stats(true)
+	# 暂停游戏
+	_gm.set_state(GameManager.GameState.PAUSED)
+	visible = true
+	is_run_over = false  # 非死亡结算, 允许重新通过按钮进入下一章
+	print("[RunOver] 大关通关 — 显示章节结算")
+
 ## 重置本局（死亡重试）
 func _reset_for_new_run() -> void:
 	_clear_field()

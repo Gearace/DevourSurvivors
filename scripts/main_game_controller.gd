@@ -69,6 +69,9 @@ func _ready() -> void:
 	_wave_spawner.wave_starting.connect(_on_wave_starting)
 	_wave_spawner.wave_complete.connect(_on_wave_complete)
 	_wave_spawner.decision_needed.connect(_on_decision_needed)
+	# 章节通关 (13 层 Boss 清空) → 显示结算面板 (RunOver), 玩家点「进入下一章」推进章节
+	if _wave_spawner.has_signal("all_waves_complete"):
+		_wave_spawner.all_waves_complete.connect(_on_all_waves_complete)
 	# v1.2: 层清反馈 — 本层全部吞噬时, HUD 横幅开始 3s 窗口 (GDD 七)
 	if _wave_spawner.has_signal("wave_cleared"): 
 		_wave_spawner.wave_cleared.connect(_on_wave_cleared)
@@ -262,6 +265,15 @@ func _on_decision_needed(floor: int) -> void:
 	if rec == null:
 		return
 	_route_ui.show_decision(floor, rec.options)
+
+## 章节通关 (13 层 Boss 清空) → 弹结算面板, 玩家选「进入下一章」
+func _on_all_waves_complete() -> void:
+	if _run_over == null:
+		_run_over = get_node_or_null("RunOver")
+	if _run_over == null:
+		return
+	# RunOver 显示通关面板 (保留 build, HP/能量回 70%), 不重置局
+	_run_over._on_chapter_cleared()
 
 ## v1.2: 层清反馈 — HUD 横幅显示 3s 再隐藏 (GDD 七)
 func _on_wave_cleared(_floor: int) -> void:
