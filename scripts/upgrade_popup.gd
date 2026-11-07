@@ -1,4 +1,5 @@
 extends CanvasLayer
+class_name UpgradePopup
 ## upgrade_popup.gd
 ## 升级弹窗控制器 — 作为 CanvasLayer (Layer 100) 悬浮于视口顶端，不受相机缩放和位移影响
 

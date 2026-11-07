@@ -250,8 +250,9 @@ func _apply_passive_effects(card: Dictionary) -> void:
 
 func _close_upgrade_popup() -> void:
 	# 升级弹窗自身不会隐藏，需手动关闭，否则会残留全黑遮罩挡住 RouteUI (layer 90)
-	if UpgradePopup.has_method("hide_upgrade"):
-		UpgradePopup.hide_upgrade()
+	var _up = get_node_or_null("../UpgradePopup")
+	if _up != null and _up.has_method("hide_upgrade"):
+		_up.hide_upgrade()
 	GameManager.set_state(GameManager.GameState.PLAYING)
 	print("[UpgradeSystem] 升级完成，恢复游戏")
 

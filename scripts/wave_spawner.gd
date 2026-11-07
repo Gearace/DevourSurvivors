@@ -466,6 +466,7 @@ func _spawn_next_enemy() -> void:
 	var enemy = _pool.spawn(spawn_pos, type_data)
 	if enemy:
 		# 实际吞噬计数在 enemy_captured 信号中处理
+		pass
 
 ## 边缘生成点向内偏移 30px, 避免怪一出生就贴墙
 func _get_random_edge_position_inward() -> Vector2:
@@ -636,8 +637,10 @@ func _grant_evolution_card_choice() -> void:
 		var idx = randi() % available.size()
 		drawn.append(available[idx])
 		available.remove_at(idx)
-	# 弹出进化卡选择 UI
-	UpgradePopup.show_upgrade(drawn)
+	# 弹出进化卡选择 UI (UpgradePopup 是 CanvasLayer 单例, 挂在 MainGame 下)
+	var _up = get_node_or_null("../UpgradePopup")
+	if _up != null:
+		_up.show_upgrade(drawn)
 	# 暂停游戏
 	_gm.set_state(GameManager.GameState.LEVEL_UP)
 	print("[WaveSpawner] 进化卡 4 选 1 弹出: ", drawn.size(), " 张")
@@ -674,7 +677,10 @@ func _grant_relic_card_choice() -> void:
 	if drawn.size() == 0:
 		return
 	# 弹出遗物卡选择 UI (复用 UpgradePopup, 传标识区分)
-	UpgradePopup.show_relic_choices(drawn)
+	# 弹出遗物卡选择 UI (复用 UpgradePopup, 传标识区分)
+	var _up2 = get_node_or_null("../UpgradePopup")
+	if _up2 != null:
+		_up2.show_relic_choices(drawn)
 	print("[WaveSpawner] 遗物卡 3 选 1 弹出: ", drawn.size(), " 张 (节点 ", node_type, ")")
 
 ## 按关卡 roll 遗物稀有度 (返回中文稀有度名: 普通/罕见/史诗/传说/神器)
